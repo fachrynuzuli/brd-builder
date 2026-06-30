@@ -41,31 +41,78 @@ const THIN_BORDER = { style: BorderStyle.SINGLE, size: 4, color: COLORS.borderGr
 const ALL_BORDERS = { top: THIN_BORDER, bottom: THIN_BORDER, left: THIN_BORDER, right: THIN_BORDER };
 const CELL_MARGINS = { top: 80, bottom: 80, left: 120, right: 120 };
 
-let numberingCounter = 0;
-function nextNumberingRef(prefix) { numberingCounter += 1; return `${prefix}-${numberingCounter}`; }
+// ---------------------------------------------------------------------------
+// Numbering state — encapsulated per engine instance to avoid cross-document
+// counter leakage when the module is used across multiple documents.
+// ---------------------------------------------------------------------------
 
 /**
- * Call once when building the Document, and pass the returned `config` array
- * into `new Document({ numbering: { config } })`. Every list-producing helper
- * below registers its reference here via `registerList`.
+ * createEngine() returns a fresh engine instance with an isolated numbering
+ * counter. Use when building multiple documents in the same Node.js process.
+ *
+ * For single-document scripts the default export below is a pre-created
+ * instance, so existing usage (require('./brd_engine').heading1()) is unchanged.
  */
-const pendingNumberingConfigs = [];
-function registerList(reference, format) {
-  pendingNumberingConfigs.push({
-    reference,
-    levels: [{
-      level: 0,
-      format,
-      text: format === LevelFormat.BULLET ? '•' : '%1.',
-      alignment: AlignmentType.LEFT,
-      style: { paragraph: { indent: { left: 720, hanging: 360 } } },
-    }],
-  });
-}
-function getNumberingConfig() { return pendingNumberingConfigs; }
+function createEngine() {
+  let _counter = 0;
+  const _configs = [];
+
+  function nextNumberingRef(prefix) { _counter += 1; return `${prefix}-${_counter}`; }
+
+  function registerList(reference, format) {
+    _configs.push({
+      reference,
+      levels: [{
+        level: 0,
+        format,
+        text: format === LevelFormat.BULLET ? '•' : '%1.',
+        alignment: AlignmentType.LEFT,
+        style: { paragraph: { indent: { left: 720, hanging: 360 } } },
+      }],
+    });
+  }
+
+  function getNumberingConfig() { return _configs; }
+
+
+  // -------------------------------------------------------------------------
+  // List primitives (counter-dependent — inside createEngine closure)
+  // -------------------------------------------------------------------------
+
+  function bulletList(items) {
+    const reference = nextNumberingRef('bullets');
+    registerList(reference, LevelFormat.BULLET);
+    return items.map(text => new Paragraph({
+      numbering: { reference, level: 0 },
+      spacing: { after: 60 },
+      children: [run(text)],
+    }));
+  }
+
+  function numberedList(items) {
+    const reference = nextNumberingRef('numbers');
+    registerList(reference, LevelFormat.DECIMAL);
+    return items.map(text => new Paragraph({
+      numbering: { reference, level: 0 },
+      spacing: { after: 60 },
+      children: [run(text)],
+    }));
+  }
+
+  return {
+    COLORS, FONT, PAGE_CONTENT_WIDTH, pt,
+    run, bodyPara, bulletList, numberedList,
+    heading1, heading2,
+    coverPage, buildHeader, buildFooter,
+    docControlTable, signOffTable, twoColScopeTable,
+    storyCard, riskTable, processFlowTable, glossaryTable,
+    approvalGrid, sectionBanner,
+    getNumberingConfig,
+  };
+} // end createEngine()
 
 // ---------------------------------------------------------------------------
-// Text primitives
+// Stateless text primitives (no counter dependency — module scope is fine)
 // ---------------------------------------------------------------------------
 function run(text, opts = {}) {
   return new TextRun({ text, font: FONT, size: pt(10.5), color: COLORS.textBody, ...opts });
@@ -73,26 +120,6 @@ function run(text, opts = {}) {
 
 function bodyPara(text, opts = {}) {
   return new Paragraph({ spacing: { after: 120 }, children: [run(text, opts)] });
-}
-
-function bulletList(items) {
-  const reference = nextNumberingRef('bullets');
-  registerList(reference, LevelFormat.BULLET);
-  return items.map(text => new Paragraph({
-    numbering: { reference, level: 0 },
-    spacing: { after: 60 },
-    children: [run(text)],
-  }));
-}
-
-function numberedList(items) {
-  const reference = nextNumberingRef('numbers');
-  registerList(reference, LevelFormat.DECIMAL);
-  return items.map(text => new Paragraph({
-    numbering: { reference, level: 0 },
-    spacing: { after: 60 },
-    children: [run(text)],
-  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -437,13 +464,8 @@ function sectionBanner(text) {
   });
 }
 
-module.exports = {
-  COLORS, FONT, PAGE_CONTENT_WIDTH, pt,
-  run, bodyPara, bulletList, numberedList,
-  heading1, heading2,
-  coverPage, buildHeader, buildFooter,
-  docControlTable, signOffTable, twoColScopeTable,
-  storyCard, riskTable, processFlowTable, glossaryTable,
-  approvalGrid, sectionBanner,
-  getNumberingConfig,
-};
+// Default instance — backwards-compatible single-document usage.
+// For multi-document builds: const e = require('./brd_engine').createEngine();
+const _default = createEngine();
+module.exports = { ..._default, createEngine };
+

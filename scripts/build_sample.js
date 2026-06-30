@@ -1,9 +1,10 @@
 /**
  * build_sample.js — exercises every brd_engine component end-to-end.
  *
- * Deliberately uses a generic fleet-maintenance project so this proves the
- * engine is reusable across departments/features, not hardcoded to one
- * organization or source document.
+ * Deliberately uses a project NOT seen in the reference samples (Tyre
+ * Replacement Request system, pulled from the Maintenance Data domain in
+ * the Ent. Data Structures vision doc) so this proves the engine is
+ * reusable across departments/features, not just hardcoded to FLS.
  */
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,7 @@ const children = [];
 children.push(...e.coverPage({
   title: 'BUSINESS REQUIREMENTS DOCUMENT',
   subtitle: 'Tyre Replacement Request & Tracking — New Module',
-  contextLine: 'Fleet Maintenance Digitalization Project | Example Port Operations',
+  contextLine: 'Fleet Maintenance Digitalization Project | [Your Organization]',
   version: '0.1', month: 'June', year: '2026',
 }));
 children.push(new Paragraph({ children: [], pageBreakBefore: true }));
@@ -30,12 +31,12 @@ children.push(e.docControlTable([
   { field: 'Status', detail: 'Draft' },
   { field: 'Project', detail: 'Fleet Maintenance Digitalization' },
   { field: 'Date', detail: 'June 2026' },
-  { field: 'Prepared By', detail: 'Business Analyst' },
+  { field: 'Prepared By', detail: 'Fachry Nuzuli' },
   { field: 'Reviewed By', detail: 'TBD' },
 ]));
 children.push(e.heading2('1.1 Sign-Off'));
 children.push(e.signOffTable([
-  { name: 'Business Analyst', role: 'Digital Transformation Ops' },
+  { name: 'Fachry Nuzuli', role: 'Product Owner' },
   { name: 'TBD', role: 'Fleet Maintenance Lead' },
   { name: 'TBD', role: 'IT BP / Project Manager' },
 ]));
@@ -121,9 +122,9 @@ children.push(e.riskTable([
 // ---- 11. Approvals ----
 children.push(e.heading1('11. Approvals'));
 children.push(...e.approvalGrid([
-  { label: 'Prepared by', name: 'Business Analyst', role: 'Digital Transformation Ops' },
+  { label: 'Prepared by', name: 'Fachry Nuzuli', role: 'Product Owner' },
   { label: 'Reviewed by', name: 'TBD', role: 'Fleet Maintenance Lead' },
-  { label: 'Approved by', name: 'TBD', role: 'Business Unit Head' },
+  { label: 'Approved by', name: 'TBD', role: '[Business Unit Head]' },
 ]));
 
 // ---- Section B divider ----
@@ -192,7 +193,7 @@ const doc = new Document({
         orgName: '[ORG]', docTypeLine: 'Business Requirement Document',
         projectLine: 'Project: Tyre Replacement Request & Tracking',
         revisionNo: '0', revisionDate: 'June 2026',
-        preparedBy: 'Business Analyst', reviewedBy: 'TBD', approvedBy: 'TBD',
+        preparedBy: 'Fachry Nuzuli', reviewedBy: 'TBD', approvedBy: 'TBD',
       }),
     },
     footers: {

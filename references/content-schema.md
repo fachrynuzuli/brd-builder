@@ -2,16 +2,16 @@
 
 This is the canonical structure for every BRD this skill produces, and the question
 map used to populate it through a grilling-style interview. It exists because two
-real failure modes kept recurring before this skill existed:
+real failure modes keep recurring:
 
 1. **Structural drift.** Without a locked skeleton, each BRD reinvents its own
-   section list, and IT/SA reviewers — who are trained on a specific 14-step
-   SDLC — have to re-orient every time instead of reviewing content.
+   section list, and IT/SA reviewers — who are trained on a specific SDLC —
+   have to re-orient every time instead of reviewing content.
 2. **BRD/PRD bleed.** Technical detail (formulas, field types, data sources, API
    specs) is genuinely valuable and often known at BRD-drafting time, but
    putting it directly in the BRD body confuses the review gate: the User and
-   PM are reviewing business intent (SDLC step 4), not validating technical
-   design (that's SA/Developer's job at step 6). Mixing them makes the BRD feel
+   PM are reviewing business intent, not validating technical design (that's
+   SA/Developer's job at the next SDLC step). Mixing them makes the BRD feel
    bloated in some places and thin in others, even when the total content is
    excellent.
 
@@ -34,10 +34,10 @@ SA & Developer review (technical validation, risk, integration) → SA drafts PR
 PRD review → Mockup → Mockup review → Estimation → Development → SIT → UAT → Release
 ```
 
-Canonical BRD fields per this SDLC (step 3): Business Objective, Problem
+Canonical BRD fields (requirements-gathering step): Business Objective, Problem
 Statement, In Scope, Out of Scope, User Story, Acceptance Criteria, Assumption &
-Dependency. Canonical PRD fields (step 6): Functional Requirement, Data Flow,
-Process Flow, API Requirement, Database Impact, Error Handling, Technical
+Dependency. Canonical PRD fields (technical-design step): Functional Requirement,
+Data Flow, Process Flow, API Requirement, Database Impact, Error Handling, Technical
 Specification. Every section below maps to one side of that line — the mapping
 is noted per section so it's never ambiguous which gate a piece of content
 belongs to.
@@ -47,8 +47,8 @@ belongs to.
 ## SECTION A — Business Requirements (the BRD proper)
 
 ### A1. Document Control
-**Maps to:** governance, not an SDLC content field, but required by company
-convention (both reference samples have it).
+**Maps to:** governance, not an SDLC content field, but required by most
+organization conventions.
 **Fields:** Document Title, Parent Document (if this is an addendum/extension —
 state what it extends and that it doesn't replace any of the parent's
 sections), Version, Status (Draft/Review/Approved), Project, Date, Prepared
@@ -63,8 +63,7 @@ the header — and separately, who's on the full sign-off list?"
 **Maps to:** Business Objective (BRD field 1).
 **Fields:** A short paragraph stating *why this project exists in business
 terms* — not what it does technically. Optionally a bullet list of concrete
-business goals (Own Gang's "Business Goals" bullets are the right level: each
-one a measurable-ish outcome, not a feature).
+business goals (each one a measurable-ish outcome, not a feature).
 **Ask:** "If you had to justify this project to someone who'll never read past
 this paragraph, what's the business reason? What 3-5 outcomes does the
 business actually want?"
@@ -75,19 +74,14 @@ does the business want that" one level up.
 ### A3. Problem Statement / Background
 **Maps to:** Problem Statement (BRD field 2).
 **Fields:** Narrative description of the current pain — what's broken, slow,
-manual, or error-prone today, and why it matters. This is the section both
-reference samples do well (Own Gang's "manual paper timesheet" narrative,
-Addendum's "manually maintained Excel spreadsheets" narrative) — match that
-voice: plain, concrete, grounded in a specific current-state process, not
-abstract.
+manual, or error-prone today, and why it matters. Match this voice: plain,
+concrete, grounded in a specific current-state process, not abstract.
 **Ask:** "Walk me through what happens today, step by step, without this
 system. Who does what, by hand, and where does it go wrong or get slow?"
 
 ### A4. Scope
 **Maps to:** In Scope / Out of Scope (BRD fields 3-4).
-**Format:** two-column table (In Scope | Out of Scope), bullet list per
-column — the Addendum's format, it's cleaner than Own Gang's stacked numbered
-tables.
+**Format:** two-column table (In Scope | Out of Scope), bullet list per column.
 **Ask:** "List everything this project WILL do." Then explicitly: "Now list
 things people might *assume* are included but aren't — that's usually more
 valuable than the in-scope list, because it's what prevents scope-creep
@@ -99,30 +93,25 @@ that you want to head off now?"
 **Maps to:** supporting context for User Story authorship; not a named SDLC
 field but required for any multi-role system.
 **Fields:** ID, Role, Name, Responsibility. If the project introduces new
-roles or permission tiers (like `SYSTEM_ADMIN`), add a Role
-Definition sub-table: Role | Permissions | Notes.
+roles or permission tiers, add a Role Definition sub-table: Role | Permissions | Notes.
 **Ask:** "Who are the people/roles touching this system? For each, what's
 their one-line responsibility? Does this project introduce any brand-new role
 or access tier that doesn't exist today?"
 
 ### A6. User Story & Acceptance Criteria
 **Maps to:** User Story + Acceptance Criteria (BRD fields 5-6). **This is the
-section the Addendum dropped and Own Gang nails — it is the single highest-
-priority gap to close.**
+single highest-priority section — the connective tissue between the problem
+and the field list.**
 **Format, per role/persona:**
 - A short narrative paragraph: a day-in-the-life of this role interacting with
-  the relevant process (Own Gang's "Operators gather at a designated
-  location..." style). This is what makes a BRD readable by a non-technical
-  User — it's the connective tissue between "here's the problem" and "here's
-  the field list."
+  the relevant process. This is what makes a BRD readable by a non-technical
+  User.
 - A numbered list of user stories. Each one should be phrasable as "the system
-  must [do X] so that [persona] can [outcome]" even if not literally written
-  in "As a... I want... so that..." form — Own Gang's phrasing
-  ("Operators must be able to input all required timesheet data...") is fine
-  and matches house style.
+  must [do X] so that [persona] can [outcome]" — e.g. "Operators must be able
+  to input all required timesheet data..." is fine house style.
 - Acceptance Criteria as a separate numbered list, one criterion per story or
-  grouped logically — observable, testable statements, not restatements of the
-  story.
+  grouped logically — observable, testable statements, not restatements of
+  the story.
 **Ask, per role:** "Talk me through a typical shift/task/day for [role] —
 what do they actually do, in order?" Then: "Now turn that into a numbered list
 of things the system must let them do." Then: "For each, how would someone
@@ -133,46 +122,40 @@ and valuable — it just belongs in Section B (A13/A14), not here. Capture it,
 tag it for the appendix, and ask the story-level question again.
 
 ### A7. Assumption & Dependency
-**Maps to:** Assumption & Dependency (BRD field 7). **Present in neither
-reference sample — this is a section to build cleanly from scratch, not
-adapt.**
+**Maps to:** Assumption & Dependency (BRD field 7). **This is the section
+people most often leave empty — push on it.**
 **Fields:** two short lists.
 - *Assumptions*: things being taken as true that, if wrong, would change the
   requirements (e.g. "assumes all tablets are already on Android 7+",
-  "assumes the source-system integration remains read-only").
+  "assumes the integration remains read-only").
 - *Dependencies*: other systems, teams, master data, or decisions this project
-  needs before it can proceed or complete (e.g. "depends on Barge Master data
-  being populated", "depends on the admin role being provisioned by IT
-  before go-live").
+  needs before it can proceed or complete (e.g. "depends on master data being
+  populated", "depends on admin role being provisioned by IT before go-live").
 **Ask:** "What are you assuming is already true or already in place that this
 whole BRD depends on? Separately — what does this project need *from someone
 else* (another team, another system, a master data table, a decision not yet
 made) before it can ship?"
 **Don't skip this section even if short** — two or three honest bullets each
-is enough; the previous documents' habit of folding this into "Open Questions"
-or "Risks" elsewhere is exactly the gap that confuses SA reviewers about what's
-a true blocker vs. a nice-to-resolve question.
+is enough; folding this into "Open Questions" or "Risks" elsewhere is exactly
+the gap that confuses SA reviewers about what's a true blocker vs. a
+nice-to-resolve question.
 
 ### A8. Non-Functional Requirements
-**Maps to:** supporting BRD context (sits alongside Functional Requirement on
-the PRD side, but the *expectation-setting* belongs at BRD level so Users
-know what "done" feels like).
-**Format:** table or category-grouped prose, one row/block per category —
-Performance, Reliability, Usability, Compatibility, Security, Maintainability
-(Own Gang's category list — reuse it as a checklist, drop categories that
-genuinely don't apply rather than forcing all six).
+**Maps to:** supporting BRD context (the *expectation-setting* belongs at BRD
+level so Users know what "done" feels like).
+**Format:** table or category-grouped prose — Performance, Reliability,
+Usability, Compatibility, Security, Maintainability. Drop categories that
+genuinely don't apply rather than forcing all six.
 **Ask, per category that applies:** "How fast does it need to be? What
 happens if it crashes or loses power? Who has minimal technical experience and
 needs the UI dumbed down? What devices/browsers must it run on? What security
 expectations exist? How will it be kept maintained?"
 
 ### A9. Risk & Mitigation
-**Maps to:** Identifikasi risiko (SDLC step 5, technical-validation risk
-identification) — owned jointly by PM/BA at draft time, validated by SA/Dev at
-review.
+**Maps to:** risk identification — owned jointly by PM/BA at draft time,
+validated by SA/Dev at review.
 **Format:** table — Category | Risk Description | Impact | Severity |
-Mitigation Strategy (Own Gang's column set, it's the more complete of the two
-samples).
+Mitigation Strategy.
 **Ask:** "What could go wrong with adoption, data quality, integration,
 timeline, or environment? For each, how bad would it be, and what's the plan
 if it happens?" Push for at least one risk per major scope item — a one-row
@@ -193,10 +176,8 @@ then the steps after this ships."
 
 ### A11. Approvals
 **Fields:** signature grid — Prepared by / Reviewed by / Approved by, with
-named roles underneath each (match the company convention exactly: Project
-Manager, IT BP/IT Project Manager, Project Owner, Steering Committee, etc. —
-ask who actually needs to be on this grid for this specific project rather
-than reusing Own Gang's names).
+named roles underneath each (ask who actually needs to be on this grid for
+this specific project — don't reuse names from other projects).
 
 ---
 
@@ -205,40 +186,38 @@ than reusing Own Gang's names).
 Only build this section if technical detail is genuinely already known —
 don't invent filler. Open with a one-paragraph banner stating plainly: *this
 appendix contains forward-looking technical detail prepared ahead of the SA's
-formal PRD to accelerate step 6; it is not part of the BRD approval gate and
-does not require User/PM sign-off.* This single sentence is what fixes the
-"IT guys don't know what they're approving" complaint — it tells every reader
-exactly which parts are binding now and which are advance input.
+formal PRD to accelerate the technical-design step; it is not part of the BRD
+approval gate and does not require User/PM sign-off.* This single sentence is
+what tells every reader exactly which parts are binding now and which are
+advance input.
 
 ### B1. Data Capture / Functional Requirement Cards
 **Maps to:** Functional Requirement + Data Flow (PRD fields).
 **Format:** the `storyCard` table (see style-tokens.md) — ID badge, Module/
 Location, Priority, Description, New Fields Required, special-handling notes
 (e.g. retroactive entry, validation rules), Impacts (which downstream
-feature/dashboard depends on this), Acceptance Criteria. This is the
-Addendum's DA-card format almost unchanged — it was already good, keep it.
-**Numbering convention:** prefix by project, not literally "DA-" unless the
-project is FLS — e.g. `DC-001` for a generic "Data Capture" series, or let the
-user pick a 2-letter prefix matching their feature family.
+feature/dashboard depends on this), Acceptance Criteria.
+**Numbering convention:** prefix by project, e.g. `DC-001` for a generic
+"Data Capture" series, or let the user pick a 2-letter prefix matching their
+feature family.
 
 ### B2. Feature / Module Specification Cards
 **Maps to:** Technical Specification + Database Impact (PRD fields).
 **Format:** the `storyCard` table variant with Purpose, Formula (if
 calculation-based), Data Sources, Required Filters, Dependencies, Display
-Notes / UI behavior. This is the Addendum's DB-card format — also keep as is.
-Embed real mockup screenshots here if available; this is the correct place
-for them (not Section A).
+Notes / UI behavior. Embed real mockup screenshots here if available; this is
+the correct place for them (not Section A).
 
 ### B3. Glossary
 **Format:** Term | Definition table. Always worth including once the doc
-uses any abbreviation more than twice (Own Gang and Addendum both do this
-well) — ask the user to flag any term a new reader wouldn't know.
+uses any abbreviation more than twice — ask the user to flag any term a new
+reader wouldn't know.
 
 ### B4. Open Questions & (Technical) Risks
 **Format:** Open Questions table (ID | Question | Owner | Status/Answer) and
 a second Technical Risk table if there are risks specific to the technical
 build (separate from Section A9's business/operational risk register — keep
-these distinct, that separation is exactly what the Addendum blurred).
+these distinct).
 
 ---
 

@@ -1,22 +1,22 @@
 ---
 name: brd-builder
 description: "Create, update, extend, or add addenda to Business Requirement Documents (BRDs) for new projects, features, systems, or departments. Use when the user says things like 'create a BRD', 'draft a BRD for [system]', 'write requirements for [feature]', 'help me interview for a new BRD', or asks to grill stakeholders for project requirements with the end goal of producing a BRD. Also use when the user wants a structured, styled requirements document that separates BRD-level business content from optional PRD/technical appendix detail. Do not use for general project management questions, PRD-only or technical-spec-only requests with no BRD involved, or document formatting requests unrelated to business requirements."
+license: MIT
 ---
 
 # BRD Builder
 
 ## Why this skill exists
 
-This skill is built around an SDLC pattern that defines exactly what a BRD must contain (Business Objective,
-Problem Statement, In Scope, Out of Scope, User Story, Acceptance Criteria,
-Assumption & Dependency) and draws a hard line between that and PRD-level
-technical content owned by the SA at the next SDLC step. Past BRDs drifted
-from this in two opposite directions: one was structurally disciplined but
-visually plain and missing a real design system; another was visually
-excellent and technically rich but quietly dropped the User Story layer and
-blurred BRD content together with PRD-grade technical detail. This skill
-exists to stop re-deriving the structure and style from scratch each time —
-it locks both, so the only real work left per project is the interview.
+BRDs commonly fail in one of two directions: either they're structurally
+disciplined but visually plain, missing a coherent design system and user
+story layer — or they're visually polished and technically detailed but blur
+business-level requirements together with PRD-grade implementation detail,
+making it unclear what the User is actually approving. Neither is good.
+
+This skill fixes both by encoding the structure and the interview into the
+agent's behavior, so the only real work left per project is the interview —
+not re-deriving what sections belong in a BRD and what belongs in a PRD.
 
 This is a two-phase skill. **Do not skip from phase 1 to phase 2** — a BRD
 generated without the interview will be structurally complete but factually
@@ -62,11 +62,10 @@ Ground rules for the interview itself:
 
 ## Phase 2 — Generate (build the styled .docx)
 
-Read `references/style-tokens.md` for the exact design tokens and the
-component-to-recipe mapping. Then use `scripts/brd_engine.js`, which already
+Read `references/style-tokens.md` for the exact design tokens (colors, typography,
+and component-to-recipe mapping). Then use `scripts/brd_engine.js`, which already
 implements every recipe as a function — don't hand-roll table/paragraph XML
-from scratch. The engine requires Node.js and the `docx` npm package; from the
-skill root, run `npm install` once if dependencies are not already available.
+from scratch.
 
 ```javascript
 const { Document, Packer } = require('docx');
@@ -85,15 +84,19 @@ Steps:
    entirely if the user confirmed business-only) — don't pad.
 2. Build the document with `brd_engine.js` functions, following
    `scripts/build_sample.js` as the structural template.
-3. Validate the `.docx` with whatever DOCX validation tooling is available in
-   the current environment. If the Codex `documents`/`docx` tooling is
-   installed, use its validator; otherwise, open the generated file with Word,
-   LibreOffice, or a DOCX validator and confirm it opens without repair.
-4. Render or export to PDF/images to visually QC before handing off — this catches layout
-   bugs (e.g. a table splitting awkwardly across a page) that validation
-   alone won't. Use LibreOffice, Word export, or the available document/PDF
-   rendering skill, then look at every page, not just the first — table-split artifacts tend to
-   show up mid-document, not on the cover.
+3. Run `npm run sample` (after `npm install` in the root directory) to smoke-test
+   that the engine produces a valid file. Swap in the real content and run again
+   to generate the final output.
+4. For visual QC, open the `.docx` in Microsoft Word or LibreOffice Writer
+   and page through it — look for awkward table splits mid-document (these
+   tend to appear on interior pages, not the cover). If the output environment
+   supports PDF conversion:
+   ```bash
+   # LibreOffice headless conversion (if available)
+   soffice --headless --convert-to pdf output.docx
+   ```
+   This step is optional but catches layout bugs that file-validity checks alone
+   won't surface.
 5. Deliver both the `.docx` and a short note on what was generated vs.
    omitted (e.g. "Section B included with 3 cards; no Process Flow section
    since this isn't replacing an existing manual process").
@@ -102,13 +105,16 @@ Steps:
 
 - No company logo embed yet — the header currently renders an `[ORG]`
   placeholder. If a logo image file is supplied, `buildHeader()` would need a
-  small extension to embed it (see docx skill's Images section in the XML
-  reference for the embed pattern) — ask the user for the logo file if they
-  want this rather than attempting to recreate a trademarked logo from
-  memory.
+  small extension to embed it (see the docx library's Images section for the
+  embed pattern) — ask the user for the logo file if they want this rather
+  than attempting to recreate a trademarked logo from memory.
 - Long tables can occasionally leave an orphaned header row alone at the
   bottom of a page when the body that follows is too tall to fit and gets
   pushed whole to the next page (a side effect of `cantSplit` preventing the
   worse problem of corrupted mid-row text wrapping). Acceptable for now;
   flag to the user if it looks bad on a specific page rather than treating it
   as unfixable.
+- The design tokens in `references/style-tokens.md` reflect a specific
+  blue-navy palette. If the user's organization uses different brand colors,
+  update the `COLORS` object in `scripts/brd_engine.js` — all components
+  reference those tokens, so a single-object change recolors the entire document.

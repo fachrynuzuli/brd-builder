@@ -1,107 +1,134 @@
-# BRD Builder
+# BRD Builder — Coding Agent Skill
 
-A coding-agent skill for interviewing stakeholders and generating structured, styled Business Requirement Documents (BRDs).
+An interview-driven skill for coding agents (such as Antigravity IDE, Cursor, or other agents supporting standard skill format) that conducts a structured requirements-gathering interview and generates a fully styled **Business Requirement Document (`.docx`)** — with enforced BRD/PRD content separation, a reusable design system, and consistent document components.
 
-BRD Builder helps an agent move from a loose project idea to a usable BRD by asking focused questions, separating business requirements from technical appendix detail, and producing a Word document with a consistent visual system.
+## What it does
 
-## What This Does
+The skill runs in **two phases**:
 
-BRD Builder is designed for teams that need repeatable BRDs without re-inventing the interview, section structure, and document styling every time.
+1. **Phase 1 — Interview.** The agent grills you one question at a time using a 16-section interview guide (`references/content-schema.md`). It keeps BRD-level content (User Stories, Acceptance Criteria, Scope) separate from PRD-level content (field specs, formulas, data sources) — capturing both without dropping either.
 
-It helps the agent:
+2. **Phase 2 — Generate.** The agent uses `scripts/brd_engine.js` — a reusable component library built on the [`docx`](https://docx.js.org/) npm package — to produce a styled `.docx` with:
+   - Cover page, page header/footer (repeating on every page)
+   - Document Control + Sign-Off tables
+   - Scope table (In Scope | Out of Scope, two-column)
+   - Narrative paragraphs + numbered User Story / Acceptance Criteria lists
+   - Risk & Mitigation table with severity color-coding
+   - Process Flow tables (Current → Future), optional
+   - Story Cards (DA-/DB-style feature cards with ID badges, field specs, and highlights)
+   - Glossary table, Approval grid
+   - Section B Technical Appendix banner (clearly marks the BRD/PRD boundary)
 
-- Interview one focused question at a time instead of dumping a giant questionnaire.
-- Keep the BRD proper focused on business intent, user stories, acceptance criteria, assumptions, dependencies, scope, risks, and approvals.
-- Capture technical details without polluting the approval-facing BRD by placing them in an optional Technical Specification Appendix.
-- Run a coverage audit before generation so requirements are not silently dropped or invented.
-- Generate a styled `.docx` using reusable components from `scripts/brd_engine.js`.
+## Why it exists
 
-## Repository Layout
+Without a locked structure, every BRD ends up reinventing its own section list — and without BRD/PRD separation, technical detail bleeds into what should be a business-level approval document. This skill fixes both by encoding the structure and the interview into the agent's behavior, so the only real work per project is answering the questions.
 
-```text
-.
-├── SKILL.md
-├── agents/openai.yaml
-├── references/
-│   ├── content-schema.md
-│   └── style-tokens.md
-├── scripts/
-│   ├── brd_engine.js
-│   └── build_sample.js
-├── assets/example-output/
-│   └── tyre-replacement-brd-sample.docx
-└── package.json
-```
+---
 
-`SKILL.md` is the entry point. The agent should read it first, then load the referenced files only when needed.
+## Installation (Standard Skill Format)
 
-## Installation
+To install this skill, place the repository folder directly inside your agent's customization `skills/` directory.
 
-### Download ZIP
+### 1. Global Installation (Antigravity IDE)
 
-Use GitHub's **Code -> Download ZIP** button, then extract the archive. The extracted folder is the skill folder because `SKILL.md` lives at the repository root.
-
-### Clone Into a Local Skills Directory
-
-For Codex or another local coding agent, clone the repository into that agent's skills directory:
+Clone the repository directly into your global configuration directory as `brd-builder`:
 
 ```bash
-git clone https://github.com/fachrynuzuli/brd-builder.git ~/.codex/skills/brd-builder
+git clone https://github.com/fachrynuzuli/brd-builder.git ~/.gemini/config/skills/brd-builder
 ```
 
-If your agent uses a different skills directory, clone it there instead.
+Alternatively, download the `.zip` from the Releases page, extract it, rename the folder to `brd-builder`, and move it to `~/.gemini/config/skills/`.
 
-### Use Directly From the Repository
+### 2. Workspace Installation (Local Project)
 
-You can also point a coding agent at this repository and ask it to use BRD Builder:
-
-```text
-Use the BRD Builder skill from https://github.com/fachrynuzuli/brd-builder to interview me for a new BRD.
-```
-
-## Usage
-
-Start with a prompt like:
-
-```text
-Use $brd-builder to interview me for a Business Requirement Document for a new maintenance request system.
-```
-
-Or:
-
-```text
-Use $brd-builder to update this existing BRD with a new addendum.
-```
-
-The skill will guide the agent through:
-
-1. Project identity and document control.
-2. Business objective and current-state problem.
-3. In-scope and out-of-scope boundaries.
-4. Stakeholders, user stories, and acceptance criteria.
-5. Assumptions, dependencies, non-functional requirements, risks, process flow, and approvals.
-6. Optional technical appendix content if field names, formulas, data sources, filters, or technical risks are already known.
-7. Coverage audit before generating the final document.
-
-## Generating the Sample Document
-
-The bundled sample exercises the document engine end to end.
+To use this skill only within a specific project, clone it into your workspace `.agents/skills/` directory:
 
 ```bash
+git clone https://github.com/fachrynuzuli/brd-builder.git .agents/skills/brd-builder
+```
+
+### 3. Install dependencies
+
+Run `npm install` in the skill folder to install dependencies for the generation engine:
+
+```bash
+cd ~/.gemini/config/skills/brd-builder
 npm install
+```
+
+---
+
+## Verifying the scripts work
+
+After installing dependencies, you can run the sample generator to verify the docx generation:
+
+```bash
 npm run sample
 ```
 
-This writes `sample_output.docx` locally. That generated file is ignored by git.
+This generates a Tyre Replacement Request BRD covering every document component at `sample_output.docx` in the root of the skill folder.
 
-## Notes For Agents
+A pre-built copy is also available at `assets/example-output/tyre-replacement-brd-sample.docx` for reference.
 
-- Keep Section A business-facing and approval-ready.
-- Put PRD-grade details in Section B only when the user actually has technical detail to provide.
-- Do not invent requirements, stakeholders, dependencies, or scope items.
-- Run the coverage audit before generating the document.
-- Use `scripts/brd_engine.js` instead of hand-rolling Word XML.
+---
+
+## Customizing the design system
+
+All colors and typography live in the `COLORS` object at the top of `scripts/brd_engine.js`. The default palette is a blue-navy scheme that maps to Microsoft Office's standard "Blue" theme — so Word renders it natively without a custom theme file.
+
+To match your organization's brand:
+
+```javascript
+// scripts/brd_engine.js — top of file
+const COLORS = {
+  navy: '1F3864',       // ← Replace with your primary brand color
+  accentBlue: '2E74B5', // ← Replace with your secondary brand color
+  // ... other tokens
+};
+```
+
+All components reference these tokens, so a single-object change recolors the entire document.
+
+---
+
+## File structure
+
+```
+brd-builder/
+├── SKILL.md                             ← Skill instructions (trigger + phase guide)
+├── LICENSE                              ← MIT License
+├── README.md                            ← This file
+├── package.json                         ← NPM dependencies configuration
+├── agents/
+│   └── openai.yaml                      ← OpenAI platform assistant configuration
+├── references/
+│   ├── content-schema.md                ← 16-section BRD skeleton + interview question map
+│   └── style-tokens.md                  ← Color/typography tokens + component recipes
+├── scripts/
+│   ├── brd_engine.js                    ← Reusable docx component library
+│   └── build_sample.js                  ← Worked example (Tyre Replacement BRD)
+└── assets/
+    └── example-output/
+        └── tyre-replacement-brd-sample.docx   ← Pre-built sample output
+```
+
+---
+
+## Requirements
+
+- **Antigravity IDE** or any compatible coding agent with skill support
+- **Node.js** ≥ 18
+- **npm**
+
+---
+
+## Known limitations
+
+- **No logo embed yet** — the page header renders an `[ORG]` placeholder. Supply a logo image file and extend `buildHeader()` in `brd_engine.js` to embed it (see the `docx` library's Images API).
+- **Long table splits** — very long tables can occasionally leave an orphaned header row at the bottom of a page. This is a known trade-off with `cantSplit: true` (which prevents the worse problem of text splitting mid-row).
+
+---
 
 ## License
 
-No open-source license has been selected yet. Public visibility allows downloading the repository, but reuse rights are not granted beyond what GitHub's terms allow unless a license is added.
+MIT — see [LICENSE](LICENSE).
