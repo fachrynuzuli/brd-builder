@@ -1,0 +1,7 @@
+interface:
+  display_name: "BRD Builder"
+  short_description: "Interview and generate styled BRDs"
+  default_prompt: "Use $brd-builder to interview me for a new Business Requirement Document and generate a styled BRD."
+
+policy:
+  allow_implicit_invocation: true

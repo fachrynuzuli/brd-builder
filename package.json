@@ -1,0 +1,13 @@
+{
+  "name": "brd-builder-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runtime dependencies for the brd-builder skill sample generator.",
+  "type": "commonjs",
+  "scripts": {
+    "sample": "node scripts/build_sample.js"
+  },
+  "dependencies": {
+    "docx": "^9.5.1"
+  }
+}
